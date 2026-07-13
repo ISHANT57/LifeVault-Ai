@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreMembership } from "@/lib/store";
+import { signOut } from "@/lib/actions/auth";
 
 export default async function DashboardLayout({
   children,
@@ -15,10 +18,41 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  const membership = await getCurrentStoreMembership();
+
+  if (!membership) {
+    redirect("/onboarding");
+  }
+
+  const storeName = (
+    membership.stores as unknown as { name: string } | null
+  )?.name;
+
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
-      <header className="border-b border-gray-800 px-6 py-4">
-        <span className="text-lg font-semibold">LifeVault AI</span>
+      <header className="flex items-center justify-between border-b border-gray-800 px-6 py-4">
+        <div>
+          <span className="text-lg font-semibold">LifeVault AI</span>
+          {storeName && (
+            <span className="ml-3 text-sm text-gray-400">{storeName}</span>
+          )}
+        </div>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/dashboard" className="text-gray-300 hover:text-white">
+            Dashboard
+          </Link>
+          <Link
+            href="/settings/team"
+            className="text-gray-300 hover:text-white"
+          >
+            Team
+          </Link>
+          <form action={signOut}>
+            <button type="submit" className="text-gray-400 hover:text-white">
+              Sign out
+            </button>
+          </form>
+        </nav>
       </header>
       <main className="p-6">{children}</main>
     </div>
