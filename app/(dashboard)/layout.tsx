@@ -41,6 +41,12 @@ export default async function DashboardLayout({
           <Link href="/dashboard" className="text-gray-300 hover:text-white">
             Dashboard
           </Link>
+          <Link href="/inventory" className="text-gray-300 hover:text-white">
+            Inventory
+          </Link>
+          <Link href="/scan" className="text-gray-300 hover:text-white">
+            Scan
+          </Link>
           <Link
             href="/settings/team"
             className="text-gray-300 hover:text-white"
