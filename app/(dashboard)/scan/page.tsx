@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useFormState } from "react-dom";
 import { confirmScan } from "@/lib/actions/scans";
+import { compressImage } from "@/lib/image";
 import { ItemFormFields, ItemFormSubmitButton } from "../inventory/item-form-fields";
 
 type Draft = {
@@ -29,8 +30,9 @@ export default function ScanPage() {
     setStatus("uploading");
     setError(null);
 
+    const compressed = await compressImage(file);
     const formData = new FormData();
-    formData.append("image", file);
+    formData.append("image", compressed);
 
     try {
       const res = await fetch("/api/scan", { method: "POST", body: formData });

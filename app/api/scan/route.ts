@@ -49,28 +49,36 @@ export async function POST(req: NextRequest) {
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
+  const extension = file.type.split("/")[1] || "jpg";
+  const imagePath = `${membership.store_id}/${crypto.randomUUID()}.${extension}`;
 
-  let extraction;
-  try {
-    extraction = await extractItemFromImage(bytes, file.type);
-  } catch (err) {
-    console.error("Gemini extraction failed:", err);
+  // The Gemini call and the storage upload don't depend on each other —
+  // running them concurrently instead of sequentially cuts wall-clock time
+  // by roughly whichever one is faster.
+  const [extractionResult, uploadResult] = await Promise.allSettled([
+    extractItemFromImage(bytes, file.type),
+    supabase.storage.from("scans").upload(imagePath, bytes, { contentType: file.type }),
+  ]);
+
+  if (extractionResult.status === "rejected") {
+    console.error("Gemini extraction failed:", extractionResult.reason);
     return NextResponse.json(
       { error: "AI extraction failed. Try a clearer photo or enter details manually." },
       { status: 502 },
     );
   }
-
-  const extension = file.type.split("/")[1] || "jpg";
-  const imagePath = `${membership.store_id}/${crypto.randomUUID()}.${extension}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from("scans")
-    .upload(imagePath, bytes, { contentType: file.type });
-
-  if (uploadError) {
-    return NextResponse.json({ error: uploadError.message }, { status: 500 });
+  if (uploadResult.status === "rejected") {
+    console.error("Storage upload failed:", uploadResult.reason);
+    return NextResponse.json({ error: "Failed to store image" }, { status: 500 });
   }
+  if (uploadResult.value.error) {
+    return NextResponse.json(
+      { error: uploadResult.value.error.message },
+      { status: 500 },
+    );
+  }
+
+  const extraction = extractionResult.value;
 
   const { data: scan, error: insertError } = await supabase
     .from("item_scans")

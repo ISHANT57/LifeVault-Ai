@@ -1,12 +1,38 @@
 import {
+  ApiError,
   GoogleGenAI,
   Type,
+  PartMediaResolutionLevel,
+  ThinkingLevel,
   createUserContent,
   createPartFromBase64,
 } from "@google/genai";
 import { PHARMACY_EXTRACTION_PROMPT } from "./prompts";
 
 const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+const RETRYABLE_STATUS = new Set([429, 500, 503]);
+const RETRY_DELAYS_MS = [1000, 3000];
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Retries transient failures (rate limit / server overload) with a short
+ * backoff. Non-retryable errors (bad request, auth) fail immediately. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const retryable = err instanceof ApiError && RETRYABLE_STATUS.has(err.status);
+      if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+        throw err;
+      }
+      await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+}
 
 const EXTRACTION_SCHEMA = {
   type: Type.OBJECT,
@@ -44,17 +70,35 @@ export async function extractItemFromImage(
 ): Promise<ExtractionResult> {
   const base64 = Buffer.from(imageBytes).toString("base64");
 
-  const response = await client.models.generateContent({
-    model: "gemini-3.5-flash",
-    contents: createUserContent([
-      PHARMACY_EXTRACTION_PROMPT,
-      createPartFromBase64(base64, mimeType),
-    ]),
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: EXTRACTION_SCHEMA,
-    },
-  });
+  const response = await withRetry(() =>
+    client.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: createUserContent([
+        PHARMACY_EXTRACTION_PROMPT,
+        // HIGH resolution does zoomed reframing at the same token cost as
+        // MEDIUM — meaningfully better at small print (batch numbers, dates)
+        // without slowing things down.
+        createPartFromBase64(
+          base64,
+          mimeType,
+          PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH,
+        ),
+      ]),
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: EXTRACTION_SCHEMA,
+        // Low temperature: this is a read-the-label extraction task, not a
+        // creative one — determinism helps accuracy here.
+        temperature: 0.1,
+        // gemini-3.5+ uses thinkingLevel (the older thinkingBudget errors on
+        // these models). LOW is enough for the light reasoning this needs
+        // (telling MFG from EXP, normalizing month/year to a date) without
+        // paying for the deep multi-step reasoning this task doesn't need —
+        // that "thinking" time is most of the current latency.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
+    }),
+  );
 
   const text = response.text;
   if (!text) {
