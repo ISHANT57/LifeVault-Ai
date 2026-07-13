@@ -2,6 +2,8 @@ export const PHARMACY_EXTRACTION_PROMPT = `You are looking at a photo of a medic
 
 First, scan the entire image systematically — including small or rotated print near edges, seals, or crimps (strips often print batch/date info in a narrow band along the foil edge, in a smaller font than the brand name). Identify every distinct piece of printed text before extracting fields, so nothing legible gets missed.
 
+Dates on Indian packaging are printed DD/MM/YYYY (day first), not MM/DD/YYYY — e.g. "01/03/2026" means 1 March 2026, not January 3rd. Apply this even when the day and month could both be valid month numbers (i.e. don't default to a US-style reading).
+
 Extract:
 - product_name: the medicine/brand name as printed (not the generic salt name unless that's all that's shown). Make a best-effort reading even if partially unclear.
 - batch_number: the batch/lot number, under any of these labels: "B.No.", "B.No", "Batch No.", "Batch", "Lot No.", "LOT", "L.No.". Make a best-effort reading if partially legible. Null only if genuinely not visible anywhere on the package.
@@ -16,6 +18,8 @@ Respond with structured JSON only, matching the given schema.`;
 export const GROCERY_EXTRACTION_PROMPT = `You are looking at a photo of a packaged grocery or food item (packet, box, bottle, tin, or jar) from an Indian grocery/kirana store.
 
 First, scan the entire image systematically, including the back or side panel where date information is often printed in a narrow band — sometimes stamped or inkjet-printed rather than pre-printed, so it can be less crisp than the brand name.
+
+Dates on Indian packaging are printed DD/MM/YYYY (day first), not MM/DD/YYYY — e.g. "01/03/2026" means 1 March 2026, not January 3rd. Apply this even when the day and month could both be valid month numbers (i.e. don't default to a US-style reading).
 
 Extract:
 - product_name: the product/brand name as printed (e.g. "Britannia Marie Gold Biscuits", "Amul Butter"). Make a best-effort reading even if partially unclear.
