@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreMembership } from "@/lib/store";
 import { InviteForm } from "./invite-form";
+import { TeamMemberActions } from "./team-member-actions";
 
 export default async function TeamPage() {
   const membership = await getCurrentStoreMembership();
@@ -14,7 +15,7 @@ export default async function TeamPage() {
   const [{ data: members }, { data: invites }] = await Promise.all([
     supabase
       .from("store_members")
-      .select("id, role, profiles(full_name, email)")
+      .select("id, user_id, role, profiles(full_name, email)")
       .eq("store_id", membership.store_id),
     supabase
       .from("invites")
@@ -50,10 +51,19 @@ export default async function TeamPage() {
             return (
               <li
                 key={m.id}
-                className="flex items-center justify-between px-4 py-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
-                <span>{profile?.full_name || profile?.email}</span>
-                <span className="text-gray-400">{m.role}</span>
+                <div>
+                  <span>{profile?.full_name || profile?.email}</span>
+                  <span className="ml-2 text-gray-400">{m.role}</span>
+                </div>
+                {membership.role === "owner" && (
+                  <TeamMemberActions
+                    storeId={membership.store_id}
+                    memberUserId={m.user_id}
+                    role={m.role}
+                  />
+                )}
               </li>
             );
           })}

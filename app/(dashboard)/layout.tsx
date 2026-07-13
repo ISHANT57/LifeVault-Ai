@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreMembership } from "@/lib/store";
-import { signOut } from "@/lib/actions/auth";
+import { DashboardNav } from "./nav";
 
 export default async function DashboardLayout({
   children,
@@ -36,51 +35,18 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
-      <header className="flex items-center justify-between border-b border-gray-800 px-6 py-4">
-        <div>
+      <header className="flex items-center justify-between border-b border-gray-800 px-4 py-4 sm:px-6">
+        <div className="min-w-0">
           <span className="text-lg font-semibold">LifeVault AI</span>
           {storeName && (
-            <span className="ml-3 text-sm text-gray-400">{storeName}</span>
+            <span className="ml-3 truncate text-sm text-gray-400">
+              {storeName}
+            </span>
           )}
         </div>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/dashboard" className="text-gray-300 hover:text-white">
-            Dashboard
-          </Link>
-          <Link href="/inventory" className="text-gray-300 hover:text-white">
-            Inventory
-          </Link>
-          <Link href="/scan" className="text-gray-300 hover:text-white">
-            Scan
-          </Link>
-          <Link
-            href="/notifications"
-            className="text-gray-300 hover:text-white"
-          >
-            Notifications
-            {!!unreadCount && (
-              <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
-                {unreadCount}
-              </span>
-            )}
-          </Link>
-          <Link href="/settings" className="text-gray-300 hover:text-white">
-            Settings
-          </Link>
-          <Link
-            href="/settings/team"
-            className="text-gray-300 hover:text-white"
-          >
-            Team
-          </Link>
-          <form action={signOut}>
-            <button type="submit" className="text-gray-400 hover:text-white">
-              Sign out
-            </button>
-          </form>
-        </nav>
+        <DashboardNav unreadCount={unreadCount ?? 0} />
       </header>
-      <main className="p-6">{children}</main>
+      <main className="p-4 sm:p-6">{children}</main>
     </div>
   );
 }

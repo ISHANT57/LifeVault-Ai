@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
   let extraction;
   try {
     extraction = await extractItemFromImage(bytes, file.type);
-  } catch {
+  } catch (err) {
+    console.error("Gemini extraction failed:", err);
     return NextResponse.json(
       { error: "AI extraction failed. Try a clearer photo or enter details manually." },
       { status: 502 },
