@@ -28,6 +28,12 @@ export default async function DashboardLayout({
     membership.stores as unknown as { name: string } | null
   )?.name;
 
+  const { count: unreadCount } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("store_id", membership.store_id)
+    .is("read_at", null);
+
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
       <header className="flex items-center justify-between border-b border-gray-800 px-6 py-4">
@@ -46,6 +52,20 @@ export default async function DashboardLayout({
           </Link>
           <Link href="/scan" className="text-gray-300 hover:text-white">
             Scan
+          </Link>
+          <Link
+            href="/notifications"
+            className="text-gray-300 hover:text-white"
+          >
+            Notifications
+            {!!unreadCount && (
+              <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
+                {unreadCount}
+              </span>
+            )}
+          </Link>
+          <Link href="/settings" className="text-gray-300 hover:text-white">
+            Settings
           </Link>
           <Link
             href="/settings/team"
