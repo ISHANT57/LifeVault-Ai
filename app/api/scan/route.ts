@@ -104,6 +104,9 @@ export async function POST(req: NextRequest) {
       extracted_mfg_date: output.mfgDate,
       extracted_expiry_date: output.expiryDate,
       confidence: output.confidence,
+      provider_used: providerUsed,
+      latency_ms: latencyMs,
+      fallback_reason: fallbackReason,
       created_by: user!.id,
     })
     .select("id")
