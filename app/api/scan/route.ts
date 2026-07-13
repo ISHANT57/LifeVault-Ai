@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreMembership } from "@/lib/store";
-import { extractItemFromImage } from "@/lib/ai/gemini";
+import { extractWithFallback } from "@/lib/ai/orchestrator";
+import { allProviders } from "@/lib/ai/providers";
 
 const DAILY_SCAN_LIMIT = 50;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -54,16 +55,16 @@ export async function POST(req: NextRequest) {
   const vertical = (membership.stores as unknown as { vertical: string } | null)
     ?.vertical;
 
-  // The Gemini call and the storage upload don't depend on each other —
+  // The AI extraction and the storage upload don't depend on each other —
   // running them concurrently instead of sequentially cuts wall-clock time
   // by roughly whichever one is faster.
   const [extractionResult, uploadResult] = await Promise.allSettled([
-    extractItemFromImage(bytes, file.type, vertical),
+    extractWithFallback(bytes, file.type, vertical, allProviders),
     supabase.storage.from("scans").upload(imagePath, bytes, { contentType: file.type }),
   ]);
 
   if (extractionResult.status === "rejected") {
-    console.error("Gemini extraction failed:", extractionResult.reason);
+    console.error("AI extraction failed on every provider:", extractionResult.reason);
     return NextResponse.json(
       { error: "AI extraction failed. Try a clearer photo or enter details manually." },
       { status: 502 },
@@ -80,19 +81,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const extraction = extractionResult.value;
+  const { output, providerUsed, latencyMs, fallbackReason, raw } = extractionResult.value;
+
+  console.log(
+    JSON.stringify({
+      event: "scan_extraction",
+      provider: providerUsed,
+      latencyMs,
+      fallbackReason,
+      confidence: output.confidence,
+    }),
+  );
 
   const { data: scan, error: insertError } = await supabase
     .from("item_scans")
     .insert({
       store_id: membership.store_id,
       image_path: imagePath,
-      ai_raw_response: extraction.raw,
-      extracted_product_name: extraction.productName,
-      extracted_batch_number: extraction.batchNumber,
-      extracted_mfg_date: extraction.mfgDate,
-      extracted_expiry_date: extraction.expiryDate,
-      confidence: extraction.confidence,
+      ai_raw_response: raw,
+      extracted_product_name: output.productName,
+      extracted_batch_number: output.batchNumber,
+      extracted_mfg_date: output.mfgDate,
+      extracted_expiry_date: output.expiryDate,
+      confidence: output.confidence,
       created_by: user!.id,
     })
     .select("id")
@@ -104,10 +115,10 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     scanId: scan.id,
-    productName: extraction.productName,
-    batchNumber: extraction.batchNumber,
-    mfgDate: extraction.mfgDate,
-    expiryDate: extraction.expiryDate,
-    confidence: extraction.confidence,
+    productName: output.productName,
+    batchNumber: output.batchNumber,
+    mfgDate: output.mfgDate,
+    expiryDate: output.expiryDate,
+    confidence: output.confidence,
   });
 }
