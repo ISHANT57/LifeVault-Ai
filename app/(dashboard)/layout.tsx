@@ -23,9 +23,12 @@ export default async function DashboardLayout({
     redirect("/onboarding");
   }
 
-  const storeName = (
-    membership.stores as unknown as { name: string } | null
-  )?.name;
+  const store = membership.stores as unknown as {
+    name: string;
+    vertical: string;
+  } | null;
+  const verticalLabel =
+    store?.vertical === "grocery" ? "Grocery" : "Pharmacy";
 
   const { count: unreadCount } = await supabase
     .from("notifications")
@@ -38,11 +41,14 @@ export default async function DashboardLayout({
       <header className="flex items-center justify-between border-b border-gray-800 px-4 py-4 sm:px-6">
         <div className="min-w-0">
           <span className="text-lg font-semibold">LifeVault AI</span>
-          {storeName && (
+          {store?.name && (
             <span className="ml-3 truncate text-sm text-gray-400">
-              {storeName}
+              {store.name}
             </span>
           )}
+          <span className="ml-2 rounded bg-gray-800 px-1.5 py-0.5 text-xs text-gray-400">
+            {verticalLabel}
+          </span>
         </div>
         <DashboardNav unreadCount={unreadCount ?? 0} />
       </header>

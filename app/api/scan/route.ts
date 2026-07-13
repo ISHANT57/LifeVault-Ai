@@ -51,12 +51,14 @@ export async function POST(req: NextRequest) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const extension = file.type.split("/")[1] || "jpg";
   const imagePath = `${membership.store_id}/${crypto.randomUUID()}.${extension}`;
+  const vertical = (membership.stores as unknown as { vertical: string } | null)
+    ?.vertical;
 
   // The Gemini call and the storage upload don't depend on each other —
   // running them concurrently instead of sequentially cuts wall-clock time
   // by roughly whichever one is faster.
   const [extractionResult, uploadResult] = await Promise.allSettled([
-    extractItemFromImage(bytes, file.type),
+    extractItemFromImage(bytes, file.type, vertical),
     supabase.storage.from("scans").upload(imagePath, bytes, { contentType: file.type }),
   ]);
 

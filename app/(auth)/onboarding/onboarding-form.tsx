@@ -49,6 +49,24 @@ export function OnboardingForm() {
         />
       </div>
       <div className="space-y-1">
+        <label className="text-sm text-gray-300" htmlFor="vertical">
+          Business type
+        </label>
+        <select
+          id="vertical"
+          name="vertical"
+          defaultValue="pharmacy"
+          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+        >
+          <option value="pharmacy">Pharmacy / medical store</option>
+          <option value="grocery">Grocery / kirana store</option>
+        </select>
+        <p className="text-xs text-gray-500">
+          Tunes how the AI reads expiry dates and batch info for your product
+          type.
+        </p>
+      </div>
+      <div className="space-y-1">
         <label className="text-sm text-gray-300" htmlFor="address">
           Address (optional)
         </label>

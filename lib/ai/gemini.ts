@@ -7,7 +7,7 @@ import {
   createUserContent,
   createPartFromBase64,
 } from "@google/genai";
-import { PHARMACY_EXTRACTION_PROMPT } from "./prompts";
+import { getExtractionPrompt } from "./prompts";
 
 const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -67,6 +67,7 @@ export type ExtractionResult = {
 export async function extractItemFromImage(
   imageBytes: Uint8Array,
   mimeType: string,
+  vertical?: string | null,
 ): Promise<ExtractionResult> {
   const base64 = Buffer.from(imageBytes).toString("base64");
 
@@ -74,7 +75,7 @@ export async function extractItemFromImage(
     client.models.generateContent({
       model: "gemini-3.5-flash",
       contents: createUserContent([
-        PHARMACY_EXTRACTION_PROMPT,
+        getExtractionPrompt(vertical),
         // HIGH resolution does zoomed reframing at the same token cost as
         // MEDIUM — meaningfully better at small print (batch numbers, dates)
         // without slowing things down.

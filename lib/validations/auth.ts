@@ -14,6 +14,7 @@ export const loginSchema = z.object({
 export const onboardingSchema = z.object({
   orgName: z.string().trim().min(1, "Organization name is required"),
   storeName: z.string().trim().min(1, "Store name is required"),
+  vertical: z.enum(["pharmacy", "grocery"]).default("pharmacy"),
   address: z.string().trim().optional(),
 });
 

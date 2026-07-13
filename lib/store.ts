@@ -10,7 +10,7 @@ export async function getCurrentStoreMembership() {
 
   const { data } = await supabase
     .from("store_members")
-    .select("store_id, role, stores(name)")
+    .select("store_id, role, stores(name, vertical)")
     .eq("user_id", user.id)
     .limit(1)
     .maybeSingle();

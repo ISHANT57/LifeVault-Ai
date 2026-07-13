@@ -11,6 +11,7 @@ export async function createOrganizationAndStore(
   const parsed = onboardingSchema.safeParse({
     orgName: formData.get("orgName"),
     storeName: formData.get("storeName"),
+    vertical: formData.get("vertical") || undefined,
     address: formData.get("address") || undefined,
   });
 
@@ -22,6 +23,7 @@ export async function createOrganizationAndStore(
   const { error } = await supabase.rpc("create_organization_and_store", {
     p_org_name: parsed.data.orgName,
     p_store_name: parsed.data.storeName,
+    p_vertical: parsed.data.vertical,
     p_address: parsed.data.address ?? null,
   });
 
