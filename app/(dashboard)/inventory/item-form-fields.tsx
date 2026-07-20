@@ -9,6 +9,9 @@ export type ItemFormValues = {
   expiryDate?: string;
   quantity?: string;
   unit?: string;
+  location?: string;
+  price?: string;
+  reorderThreshold?: string;
 };
 
 export function ItemFormFields({
@@ -18,8 +21,8 @@ export function ItemFormFields({
 }) {
   return (
     <>
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="productName">
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="productName">
           Product name
         </label>
         <input
@@ -28,12 +31,12 @@ export function ItemFormFields({
           type="text"
           defaultValue={defaultValues?.productName}
           required
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
         />
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="batchNumber">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="batchNumber">
             Batch number
           </label>
           <input
@@ -41,11 +44,11 @@ export function ItemFormFields({
             name="batchNumber"
             type="text"
             defaultValue={defaultValues?.batchNumber}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+            className="input"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="mfgDate">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="mfgDate">
             Mfg date
           </label>
           <input
@@ -53,13 +56,26 @@ export function ItemFormFields({
             name="mfgDate"
             type="date"
             defaultValue={defaultValues?.mfgDate}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+            className="input"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="location">
+            Location
+          </label>
+          <input
+            id="location"
+            name="location"
+            type="text"
+            placeholder="Rack B, Row 3"
+            defaultValue={defaultValues?.location}
+            className="input"
           />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="expiryDate">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="expiryDate">
             Expiry date
           </label>
           <input
@@ -68,11 +84,11 @@ export function ItemFormFields({
             type="date"
             defaultValue={defaultValues?.expiryDate}
             required
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+            className="input"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="quantity">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="quantity">
             Qty
           </label>
           <input
@@ -81,11 +97,26 @@ export function ItemFormFields({
             type="number"
             step="any"
             defaultValue={defaultValues?.quantity}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+            className="input"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="unit">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="reorderThreshold">
+            Reorder at
+          </label>
+          <input
+            id="reorderThreshold"
+            name="reorderThreshold"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="e.g. 5"
+            defaultValue={defaultValues?.reorderThreshold}
+            className="input"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="unit">
             Unit
           </label>
           <input
@@ -94,7 +125,22 @@ export function ItemFormFields({
             type="text"
             placeholder="strips"
             defaultValue={defaultValues?.unit}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+            className="input"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="price">
+            Unit price (₹)
+          </label>
+          <input
+            id="price"
+            name="price"
+            type="number"
+            step="any"
+            min="0"
+            placeholder="0.00"
+            defaultValue={defaultValues?.price}
+            className="input"
           />
         </div>
       </div>
@@ -111,11 +157,7 @@ export function ItemFormSubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="rounded bg-blue-600 px-4 py-2 text-sm font-medium disabled:opacity-50"
-    >
+    <button type="submit" disabled={pending} className="btn">
       {pending ? pendingLabel : label}
     </button>
   );

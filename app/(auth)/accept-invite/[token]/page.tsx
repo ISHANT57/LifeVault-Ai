@@ -28,7 +28,7 @@ export default async function AcceptInvitePage({
     return (
       <div className="space-y-2 text-center">
         <h1 className="text-xl font-semibold">Invite not found</h1>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           This invite link is invalid. Ask the store owner to send a new
           one.
         </p>
@@ -40,7 +40,7 @@ export default async function AcceptInvitePage({
     return (
       <div className="space-y-2 text-center">
         <h1 className="text-xl font-semibold">Invite no longer valid</h1>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           This invite has already been {invite.status}.
         </p>
       </div>
@@ -53,7 +53,7 @@ export default async function AcceptInvitePage({
     <div className="space-y-4 text-center">
       <div>
         <h1 className="text-xl font-semibold">Join {invite.store_name}</h1>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           You&apos;ve been invited as {invite.role} to join{" "}
           {invite.store_name} ({invite.email}).
         </p>
@@ -72,13 +72,13 @@ export default async function AcceptInvitePage({
         <div className="space-y-2">
           <Link
             href={`/signup?redirect=${encodeURIComponent(redirectTarget)}`}
-            className="block w-full rounded bg-blue-600 py-2 text-sm font-medium"
+            className="btn w-full py-2.5"
           >
             Sign up to accept
           </Link>
           <Link
             href={`/login?redirect=${encodeURIComponent(redirectTarget)}`}
-            className="block text-sm text-blue-400 hover:underline"
+            className="block text-sm text-primary hover:underline"
           >
             Already have an account? Log in
           </Link>

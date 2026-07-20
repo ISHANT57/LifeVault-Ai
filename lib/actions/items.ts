@@ -14,6 +14,9 @@ function parseItemForm(formData: FormData) {
     expiryDate: formData.get("expiryDate"),
     quantity: formData.get("quantity") || undefined,
     unit: formData.get("unit") || undefined,
+    location: formData.get("location") || undefined,
+    price: formData.get("price") || undefined,
+    reorderThreshold: formData.get("reorderThreshold") || undefined,
   });
 }
 
@@ -44,6 +47,9 @@ export async function createInventoryItem(
     expiry_date: parsed.data.expiryDate,
     quantity: parsed.data.quantity ?? null,
     unit: parsed.data.unit || null,
+    location: parsed.data.location || null,
+    price: parsed.data.price ?? null,
+    reorder_threshold: parsed.data.reorderThreshold ?? null,
     source: "manual",
     created_by: user!.id,
   });
@@ -77,6 +83,9 @@ export async function updateInventoryItem(
       expiry_date: parsed.data.expiryDate,
       quantity: parsed.data.quantity ?? null,
       unit: parsed.data.unit || null,
+      location: parsed.data.location || null,
+      price: parsed.data.price ?? null,
+      reorder_threshold: parsed.data.reorderThreshold ?? null,
     })
     .eq("id", itemId);
 

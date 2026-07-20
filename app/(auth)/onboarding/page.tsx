@@ -27,7 +27,7 @@ export default async function OnboardingPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold">Set up your store</h1>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           You&apos;ll be the owner of this store and can invite staff next.
         </p>
       </div>

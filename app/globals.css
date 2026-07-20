@@ -1,3 +1,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design tokens — HSL channels so Tailwind can apply opacity (hsl(var(--x) / a)).
+   Refined dark "slate + indigo" SaaS theme. */
+:root {
+  --background: 222 47% 5%;
+  --surface: 222 30% 9%;
+  --surface-hover: 222 26% 13%;
+  --border: 222 18% 17%;
+  --foreground: 210 22% 93%;
+  --muted: 215 16% 62%;
+  --primary: 243 75% 65%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 243 75% 65%;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+  .card-hover {
+    @apply transition-colors hover:border-primary/40 hover:bg-surface-hover;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground;
+  }
+  .nav-link-active {
+    @apply bg-primary/10 text-foreground ring-1 ring-inset ring-primary/25;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .label {
+    @apply block text-sm font-medium text-foreground;
+  }
+  .input {
+    @apply w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/40;
+  }
+}

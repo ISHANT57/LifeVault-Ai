@@ -37,3 +37,47 @@ export const EXPIRY_BUCKET_LABEL: Record<ExpiryBucket, string> = {
   soon: "Expiring soon",
   ok: "OK",
 };
+
+export type ValuedItem = {
+  expiry_date: string;
+  price: number | null;
+  quantity: number | null;
+};
+
+export type InventorySummary = {
+  total: number;
+  counts: Record<ExpiryBucket, number>;
+  value: Record<ExpiryBucket, number>;
+};
+
+/**
+ * Count and value each active item by expiry bucket in a single pass.
+ * Value = price * quantity; items with no price contribute 0, and a missing
+ * quantity is treated as a single unit. Kept pure (no DB) so the money math
+ * is unit-testable outside the dashboard component.
+ */
+export function summarizeInventory(
+  items: ValuedItem[],
+  today: Date,
+): InventorySummary {
+  const counts: Record<ExpiryBucket, number> = {
+    expired: 0,
+    critical: 0,
+    soon: 0,
+    ok: 0,
+  };
+  const value: Record<ExpiryBucket, number> = {
+    expired: 0,
+    critical: 0,
+    soon: 0,
+    ok: 0,
+  };
+
+  for (const item of items) {
+    const bucket = getExpiryBucket(item.expiry_date, today);
+    counts[bucket]++;
+    if (item.price != null) value[bucket] += item.price * (item.quantity ?? 1);
+  }
+
+  return { total: items.length, counts, value };
+}

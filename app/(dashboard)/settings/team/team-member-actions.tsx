@@ -50,7 +50,7 @@ export function TeamMemberActions({
         type="button"
         disabled={isPending}
         onClick={handleRoleToggle}
-        className="rounded bg-gray-800 px-2 py-1 hover:bg-gray-700 disabled:opacity-50"
+        className="badge bg-surface-hover px-2 py-1 text-muted transition-colors hover:text-foreground disabled:opacity-50"
       >
         Make {role === "owner" ? "staff" : "owner"}
       </button>
@@ -58,7 +58,7 @@ export function TeamMemberActions({
         type="button"
         disabled={isPending}
         onClick={handleRemove}
-        className="rounded bg-red-900 px-2 py-1 text-red-300 hover:bg-red-800 disabled:opacity-50"
+        className="badge bg-red-500/15 px-2 py-1 text-red-400 transition-colors hover:bg-red-500/25 disabled:opacity-50"
       >
         Remove
       </button>

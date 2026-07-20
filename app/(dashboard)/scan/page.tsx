@@ -69,16 +69,20 @@ export default function ScanPage() {
   return (
     <div className="max-w-md space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Scan a product</h1>
-        <p className="mt-1 text-gray-400">
+        <h1 className="text-2xl font-semibold tracking-tight">Scan a product</h1>
+        <p className="mt-1 text-sm text-muted">
           Photograph the expiry date on the strip, bottle, or box. You&apos;ll
           review and confirm before anything is saved.
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          {error}
+        </p>
+      )}
 
-      <label className="block cursor-pointer rounded border border-dashed border-gray-700 p-8 text-center hover:border-gray-500">
+      <label className="card card-hover block cursor-pointer border-dashed p-8 text-center">
         <input
           ref={inputRef}
           type="file"
@@ -89,9 +93,9 @@ export default function ScanPage() {
           disabled={status === "uploading"}
         />
         {status === "uploading" ? (
-          <span className="text-gray-400">Analyzing photo...</span>
+          <span className="text-muted">Analyzing photo...</span>
         ) : (
-          <span className="text-gray-300">
+          <span className="text-foreground">
             Tap to take a photo or upload one
           </span>
         )}
@@ -115,22 +119,26 @@ function ReviewForm({
   return (
     <div className="max-w-md space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Review before saving</h1>
-        <p className="mt-1 text-gray-400">
+        <h1 className="text-2xl font-semibold tracking-tight">Review before saving</h1>
+        <p className="mt-1 text-sm text-muted">
           Nothing is saved until you confirm. Fix anything the AI got wrong.
         </p>
       </div>
 
       {(lowConfidence || missingExpiry) && (
-        <p className="rounded border border-yellow-800 bg-yellow-950 px-3 py-2 text-sm text-yellow-300">
+        <p className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-400">
           {missingExpiry
             ? "Couldn't confidently read an expiry date — please enter it manually."
             : "Low confidence extraction — double check every field."}
         </p>
       )}
 
-      <form action={formAction} className="space-y-3">
-        {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
+      <form action={formAction} className="card space-y-3 p-5">
+        {state?.error && (
+          <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            {state.error}
+          </p>
+        )}
         <ItemFormFields
           defaultValues={{
             productName: draft.productName,
@@ -144,11 +152,7 @@ function ReviewForm({
             label="Confirm and save"
             pendingLabel="Saving..."
           />
-          <button
-            type="button"
-            onClick={onRetake}
-            className="rounded bg-gray-800 px-4 py-2 text-sm"
-          >
+          <button type="button" onClick={onRetake} className="btn-ghost">
             Retake photo
           </button>
         </div>

@@ -18,7 +18,7 @@ export default async function EditItemPage({
   const { data: item } = await supabase
     .from("inventory_items")
     .select(
-      "id, product_name, batch_number, mfg_date, expiry_date, quantity, unit, status",
+      "id, product_name, batch_number, mfg_date, expiry_date, quantity, unit, location, price, reorder_threshold, status",
     )
     .eq("id", params.id)
     .maybeSingle();
@@ -30,8 +30,8 @@ export default async function EditItemPage({
   return (
     <div className="max-w-lg space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Edit item</h1>
-        <p className="mt-1 text-gray-400">Status: {item.status}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Edit item</h1>
+        <p className="mt-1 text-sm text-muted">Status: {item.status}</p>
       </div>
       <EditItemForm
         itemId={item.id}
@@ -42,6 +42,10 @@ export default async function EditItemPage({
           expiryDate: item.expiry_date,
           quantity: item.quantity != null ? String(item.quantity) : undefined,
           unit: item.unit ?? undefined,
+          location: item.location ?? undefined,
+          price: item.price != null ? String(item.price) : undefined,
+          reorderThreshold:
+            item.reorder_threshold != null ? String(item.reorder_threshold) : undefined,
         }}
       />
       <ItemActions itemId={item.id} />
