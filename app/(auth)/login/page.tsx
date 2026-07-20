@@ -49,11 +49,20 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <h1 className="text-xl font-semibold">Log in</h1>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="email">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">Welcome back</h1>
+        <p className="mt-1 text-sm text-muted">
+          Log in to your store dashboard.
+        </p>
+      </div>
+      {error && (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="email">
           Email
         </label>
         <input
@@ -61,12 +70,13 @@ function LoginForm() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
+          placeholder="you@store.com"
           required
         />
       </div>
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="password">
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="password">
           Password
         </label>
         <input
@@ -74,18 +84,15 @@ function LoginForm() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
+          placeholder="••••••••"
           required
         />
       </div>
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded bg-blue-600 py-2 text-sm font-medium disabled:opacity-50"
-      >
+      <button type="submit" disabled={loading} className="btn w-full py-2.5">
         {loading ? "Logging in..." : "Log in"}
       </button>
-      <p className="text-sm text-gray-400">
+      <p className="text-center text-sm text-muted">
         No account?{" "}
         <Link
           href={
@@ -93,7 +100,7 @@ function LoginForm() {
               ? `/signup?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
               : "/signup"
           }
-          className="text-blue-400 hover:underline"
+          className="font-medium text-primary hover:underline"
         >
           Sign up
         </Link>

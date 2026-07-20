@@ -60,19 +60,28 @@ function SignupForm() {
 
   if (checkEmail) {
     return (
-      <div className="space-y-2 text-center">
-        <h1 className="text-xl font-semibold">Check your email</h1>
-        <p className="text-sm text-gray-400">
-          We sent a confirmation link to {email}. Click it, then come back
-          and log in.
-        </p>
+      <div className="space-y-4 text-center">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-10 5L2 7" />
+          </svg>
+        </span>
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Check your email</h1>
+          <p className="mt-1 text-sm text-muted">
+            We sent a confirmation link to{" "}
+            <span className="text-foreground">{email}</span>. Click it, then
+            come back and log in.
+          </p>
+        </div>
         <Link
           href={
             searchParams.get("redirect")
               ? `/login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
               : "/login"
           }
-          className="text-sm text-blue-400 hover:underline"
+          className="btn-ghost w-full"
         >
           Back to log in
         </Link>
@@ -81,11 +90,22 @@ function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <h1 className="text-xl font-semibold">Create your account</h1>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="fullName">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">
+          Create your account
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Start tracking expiry dates in minutes.
+        </p>
+      </div>
+      {error && (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="fullName">
           Full name
         </label>
         <input
@@ -93,12 +113,13 @@ function SignupForm() {
           type="text"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
+          placeholder="Jane Doe"
           required
         />
       </div>
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="email">
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="email">
           Email
         </label>
         <input
@@ -106,12 +127,13 @@ function SignupForm() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
+          placeholder="you@store.com"
           required
         />
       </div>
-      <div className="space-y-1">
-        <label className="text-sm text-gray-300" htmlFor="password">
+      <div className="space-y-1.5">
+        <label className="label" htmlFor="password">
           Password
         </label>
         <input
@@ -119,18 +141,15 @@ function SignupForm() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+          className="input"
+          placeholder="At least 8 characters"
           required
         />
       </div>
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded bg-blue-600 py-2 text-sm font-medium disabled:opacity-50"
-      >
+      <button type="submit" disabled={loading} className="btn w-full py-2.5">
         {loading ? "Creating account..." : "Sign up"}
       </button>
-      <p className="text-sm text-gray-400">
+      <p className="text-center text-sm text-muted">
         Already have an account?{" "}
         <Link
           href={
@@ -138,7 +157,7 @@ function SignupForm() {
               ? `/login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
               : "/login"
           }
-          className="text-blue-400 hover:underline"
+          className="font-medium text-primary hover:underline"
         >
           Log in
         </Link>
