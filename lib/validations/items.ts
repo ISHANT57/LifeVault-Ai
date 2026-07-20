@@ -12,4 +12,17 @@ export const itemSchema = z.object({
     .transform((v) => (v ? Number(v) : undefined))
     .refine((v) => v === undefined || !Number.isNaN(v), "Quantity must be a number"),
   unit: z.string().trim().optional(),
+  location: z.string().trim().optional(),
+  price: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : undefined))
+    .refine((v) => v === undefined || !Number.isNaN(v), "Price must be a number"),
+  reorderThreshold: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : undefined))
+    .refine((v) => v === undefined || !Number.isNaN(v), "Reorder threshold must be a number"),
 });

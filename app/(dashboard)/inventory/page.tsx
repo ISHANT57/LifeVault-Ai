@@ -12,21 +12,34 @@ type InventoryItemRow = {
   expiry_date: string;
   quantity: number | null;
   unit: string | null;
+  location: string | null;
+  reorder_threshold: number | null;
 };
 
-const FILTERS: { key: ExpiryBucket | "all"; label: string }[] = [
+function isLowStock(item: InventoryItemRow): boolean {
+  return (
+    item.quantity != null &&
+    item.reorder_threshold != null &&
+    item.quantity <= item.reorder_threshold
+  );
+}
+
+type InventoryFilter = ExpiryBucket | "all" | "low-stock";
+
+const FILTERS: { key: InventoryFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "expired", label: "Expired" },
   { key: "critical", label: "Critical" },
   { key: "soon", label: "Expiring soon" },
   { key: "ok", label: "OK" },
+  { key: "low-stock", label: "Low stock" },
 ];
 
 const BUCKET_BADGE: Record<ExpiryBucket, string> = {
-  expired: "rounded bg-red-900 px-2 py-0.5 text-red-300",
-  critical: "rounded bg-orange-900 px-2 py-0.5 text-orange-300",
-  soon: "rounded bg-yellow-900 px-2 py-0.5 text-yellow-300",
-  ok: "rounded bg-green-900 px-2 py-0.5 text-green-300",
+  expired: "badge bg-red-500/15 text-red-400",
+  critical: "badge bg-orange-500/15 text-orange-400",
+  soon: "badge bg-yellow-500/15 text-yellow-400",
+  ok: "badge bg-emerald-500/15 text-emerald-400",
 };
 
 export default async function InventoryPage({
@@ -42,38 +55,43 @@ export default async function InventoryPage({
   const supabase = createClient();
   let query = supabase
     .from("inventory_items")
-    .select("id, product_name, batch_number, expiry_date, quantity, unit")
+    .select(
+      "id, product_name, batch_number, expiry_date, quantity, unit, location, reorder_threshold",
+    )
     .eq("store_id", membership.store_id)
     .eq("status", "active")
     .order("expiry_date", { ascending: true });
 
   if (searchParams.q) {
-    query = query.ilike("product_name", `%${searchParams.q}%`);
+    const term = `%${searchParams.q}%`;
+    query = query.or(`product_name.ilike.${term},location.ilike.${term}`);
   }
 
   const { data } = await query;
   const rows = (data ?? []) as InventoryItemRow[];
   const today = new Date();
-  const activeFilter = (searchParams.filter as ExpiryBucket | "all") || "all";
+  const activeFilter = (searchParams.filter as InventoryFilter) || "all";
 
   const filtered =
     activeFilter === "all"
       ? rows
-      : rows.filter(
-          (item) => getExpiryBucket(item.expiry_date, today) === activeFilter,
-        );
+      : activeFilter === "low-stock"
+        ? rows.filter(isLowStock)
+        : rows.filter(
+            (item) => getExpiryBucket(item.expiry_date, today) === activeFilter,
+          );
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Inventory</h1>
-        <p className="mt-1 text-gray-400">
+        <h1 className="text-2xl font-semibold tracking-tight">Inventory</h1>
+        <p className="mt-1 text-sm text-muted">
           Everything currently tracked at this store.
         </p>
       </div>
 
-      <section>
-        <h2 className="mb-3 text-lg font-medium">Add item</h2>
+      <section className="card p-5">
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Add item</h2>
         <AddItemForm />
       </section>
 
@@ -85,8 +103,8 @@ export default async function InventoryPage({
               type="text"
               name="q"
               defaultValue={searchParams.q}
-              placeholder="Search by product name"
-              className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm"
+              placeholder="Search by product name or location"
+              className="input"
             />
           </form>
           <div className="flex flex-wrap gap-2 text-sm">
@@ -96,11 +114,11 @@ export default async function InventoryPage({
                 href={`/inventory?filter=${f.key}${
                   searchParams.q ? `&q=${encodeURIComponent(searchParams.q)}` : ""
                 }`}
-                className={`rounded px-3 py-1 ${
+                className={
                   activeFilter === f.key
-                    ? "bg-blue-600"
-                    : "bg-gray-800 text-gray-300"
-                }`}
+                    ? "rounded-lg bg-primary px-3 py-1.5 text-primary-foreground"
+                    : "rounded-lg bg-surface-hover px-3 py-1.5 text-muted transition-colors hover:text-foreground"
+                }
               >
                 {f.label}
               </Link>
@@ -108,30 +126,39 @@ export default async function InventoryPage({
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded border border-gray-800">
+        <div className="card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-900 text-left text-gray-400">
+            <thead className="bg-surface-hover text-left text-muted">
               <tr>
-                <th className="px-4 py-2">Product</th>
-                <th className="px-4 py-2">Batch</th>
-                <th className="px-4 py-2">Expiry</th>
-                <th className="px-4 py-2">Qty</th>
-                <th className="px-4 py-2">Status</th>
+                <th className="px-4 py-2 font-medium">Product</th>
+                <th className="px-4 py-2 font-medium">Batch</th>
+                <th className="px-4 py-2 font-medium">Location</th>
+                <th className="px-4 py-2 font-medium">Expiry</th>
+                <th className="px-4 py-2 font-medium">Qty</th>
+                <th className="px-4 py-2 font-medium">Status</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800">
+            <tbody className="divide-y divide-border">
               {filtered.map((item) => {
                 const bucket = getExpiryBucket(item.expiry_date, today);
                 return (
                   <tr key={item.id}>
-                    <td className="px-4 py-2">{item.product_name}</td>
-                    <td className="px-4 py-2 text-gray-400">
+                    <td className="px-4 py-2 text-foreground">{item.product_name}</td>
+                    <td className="px-4 py-2 text-muted">
                       {item.batch_number ?? "—"}
                     </td>
-                    <td className="px-4 py-2">{item.expiry_date}</td>
-                    <td className="px-4 py-2 text-gray-400">
+                    <td className="px-4 py-2 text-muted">
+                      {item.location ?? "—"}
+                    </td>
+                    <td className="px-4 py-2 text-foreground">{item.expiry_date}</td>
+                    <td className="px-4 py-2 text-muted">
                       {item.quantity ?? "—"} {item.unit ?? ""}
+                      {isLowStock(item) && (
+                        <span className="badge ml-2 bg-orange-500/15 text-orange-400">
+                          Low stock
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-2">
                       <span className={BUCKET_BADGE[bucket]}>
@@ -141,7 +168,7 @@ export default async function InventoryPage({
                     <td className="px-4 py-2 text-right">
                       <Link
                         href={`/inventory/${item.id}`}
-                        className="text-blue-400 hover:underline"
+                        className="font-medium text-primary hover:underline"
                       >
                         Edit
                       </Link>
@@ -152,8 +179,8 @@ export default async function InventoryPage({
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={6}
-                    className="px-4 py-6 text-center text-gray-500"
+                    colSpan={7}
+                    className="px-4 py-6 text-center text-muted"
                   >
                     No items match.
                   </td>
