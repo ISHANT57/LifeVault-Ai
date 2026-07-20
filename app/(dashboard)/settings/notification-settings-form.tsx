@@ -14,11 +14,7 @@ export type NotificationSettingsValues = {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="rounded bg-blue-600 px-4 py-2 text-sm font-medium disabled:opacity-50"
-    >
+    <button type="submit" disabled={pending} className="btn">
       {pending ? "Saving..." : "Save settings"}
     </button>
   );
@@ -34,20 +30,26 @@ export function NotificationSettingsForm({
   const [state, formAction] = useFormState(updateNotificationSettings, null);
 
   return (
-    <form action={formAction} className="max-w-md space-y-4">
-      {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
+    <form action={formAction} className="card max-w-md space-y-4 p-5">
+      {state?.error && (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          {state.error}
+        </p>
+      )}
       {state?.success && (
-        <p className="text-sm text-green-400">Settings saved.</p>
+        <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
+          Settings saved.
+        </p>
       )}
       {readOnly && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted">
           Only the store owner can change these settings.
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="criticalDays">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="criticalDays">
             Critical alert (days before)
           </label>
           <input
@@ -57,11 +59,11 @@ export function NotificationSettingsForm({
             min={0}
             defaultValue={defaultValues.criticalDays}
             disabled={readOnly}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm disabled:opacity-50"
+            className="input disabled:opacity-50"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="normalDays">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="normalDays">
             Normal alert (days before)
           </label>
           <input
@@ -71,11 +73,11 @@ export function NotificationSettingsForm({
             min={0}
             defaultValue={defaultValues.normalDays}
             disabled={readOnly}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm disabled:opacity-50"
+            className="input disabled:opacity-50"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="advanceDays">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="advanceDays">
             Advance alert (days before)
           </label>
           <input
@@ -85,11 +87,11 @@ export function NotificationSettingsForm({
             min={0}
             defaultValue={defaultValues.advanceDays}
             disabled={readOnly}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm disabled:opacity-50"
+            className="input disabled:opacity-50"
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-sm text-gray-300" htmlFor="longTermDays">
+        <div className="space-y-1.5">
+          <label className="label" htmlFor="longTermDays">
             Long-term alert (days before)
           </label>
           <input
@@ -99,12 +101,12 @@ export function NotificationSettingsForm({
             min={0}
             defaultValue={defaultValues.longTermDays}
             disabled={readOnly}
-            className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm disabled:opacity-50"
+            className="input disabled:opacity-50"
           />
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-gray-300">
+      <label className="flex items-center gap-2 text-sm text-foreground">
         <input
           type="checkbox"
           name="emailEnabled"

@@ -12,14 +12,10 @@ export default function DashboardError({
       <h2 className="text-lg font-semibold text-red-400">
         Something went wrong
       </h2>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-muted">
         {error.message || "An unexpected error occurred."}
       </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="rounded bg-gray-800 px-4 py-2 text-sm hover:bg-gray-700"
-      >
+      <button type="button" onClick={reset} className="btn-ghost">
         Try again
       </button>
     </div>

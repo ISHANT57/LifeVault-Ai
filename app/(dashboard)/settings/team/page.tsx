@@ -27,22 +27,22 @@ export default async function TeamPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Team</h1>
-        <p className="mt-1 text-gray-400">
+        <h1 className="text-2xl font-semibold tracking-tight">Team</h1>
+        <p className="mt-1 text-sm text-muted">
           Manage who has access to this store.
         </p>
       </div>
 
       {membership.role === "owner" && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium">Invite staff</h2>
+        <section className="card space-y-3 p-5">
+          <h2 className="text-sm font-semibold text-foreground">Invite staff</h2>
           <InviteForm storeId={membership.store_id} />
         </section>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Members</h2>
-        <ul className="divide-y divide-gray-800 rounded border border-gray-800">
+        <h2 className="text-sm font-semibold text-foreground">Members</h2>
+        <ul className="card divide-y divide-border">
           {members?.map((m) => {
             const profile = m.profiles as unknown as {
               full_name: string | null;
@@ -54,8 +54,8 @@ export default async function TeamPage() {
                 className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
               >
                 <div>
-                  <span>{profile?.full_name || profile?.email}</span>
-                  <span className="ml-2 text-gray-400">{m.role}</span>
+                  <span className="text-foreground">{profile?.full_name || profile?.email}</span>
+                  <span className="ml-2 text-muted">{m.role}</span>
                 </div>
                 {membership.role === "owner" && (
                   <TeamMemberActions
@@ -72,15 +72,15 @@ export default async function TeamPage() {
 
       {invites && invites.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Pending invites</h2>
-          <ul className="divide-y divide-gray-800 rounded border border-gray-800">
+          <h2 className="text-sm font-semibold text-foreground">Pending invites</h2>
+          <ul className="card divide-y divide-border">
             {invites.map((i) => (
               <li
                 key={i.id}
                 className="flex items-center justify-between px-4 py-3 text-sm"
               >
-                <span>{i.email}</span>
-                <span className="text-gray-400">{i.role} · pending</span>
+                <span className="text-foreground">{i.email}</span>
+                <span className="text-muted">{i.role} · pending</span>
               </li>
             ))}
           </ul>

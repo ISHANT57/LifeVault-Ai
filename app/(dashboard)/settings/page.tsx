@@ -19,8 +19,8 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Notification settings</h1>
-        <p className="mt-1 text-gray-400">
+        <h1 className="text-2xl font-semibold tracking-tight">Notification settings</h1>
+        <p className="mt-1 text-sm text-muted">
           Control how many days before expiry each alert tier fires.
         </p>
       </div>
